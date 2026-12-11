@@ -1,0 +1,6 @@
+# Python >= 3.9
+torch>=2.0
+transformers>=4.56        # 4.56 is the first release with DINOv3 support
+pillow>=9.0
+pandas>=1.5
+numpy>=1.23
