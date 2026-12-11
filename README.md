@@ -81,15 +81,3 @@ model, slug, n_generated, n_recognized, n_reference_images, CRA, VR, CRT
  
 `--per-image` additionally writes the per-generation similarity and patch scores, which lets you recompute both metrics at other thresholds without re-encoding.
  
-## Citation
- 
-```bibtex
-@inproceedings{derosapalmini2027iconicity,
-  title     = {The Persistence of Cultural Memory: Investigating Multimodal
-               Iconicity in Diffusion Models},
-  author    = {De Rosa Palmini, Maria-Teresa and Cetini{\'c}, Eva},
-  booktitle = {TODO},
-  year      = {TODO}
-}
-```
- 
