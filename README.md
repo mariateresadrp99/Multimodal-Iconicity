@@ -1,4 +1,4 @@
-# "The Persistence of Cultural Memory: Investigating Multimodal Iconicity in Diffusion Models"
+# The Persistence of Cultural Memory: Investigating Multimodal Iconicity in Diffusion Models
 
 ![Evaluation Framework](./framework.png)
 
