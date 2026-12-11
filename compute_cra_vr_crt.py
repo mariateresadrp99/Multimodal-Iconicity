@@ -3,57 +3,22 @@
 """
 Per-reference CRA, VR and CRT for text-to-image diffusion models.
 
-Implements the metrics of "The Persistence of Cultural Memory: Investigating
-Multimodal Iconicity in Diffusion Models" exactly as defined, one row per
-(model, cultural reference). No aggregation.
-
-  Recognition   s_i = cos(f(I_i), f(R))             still-image  (|R| = 1)
-                    = max_j cos(f(I_i), f(R_j))     moving-image (|R| > 1)
-                CRA = (1/n) * sum_i 1[s_i > tau_cra]                    (Eq. 1)
-
-  Realization   each image is cut into a 4x4 grid of K = 16 patches; the
-                reference patch bank Q holds M = K * |R| embeddings
-                s_k = max_m cos(p_k, q_m)           position-independent
-                VR  = (1/(n_r K)) * sum_{i in I_r} sum_k 1[s_k > tau_patch]
-                                                                        (Eq. 2)
-                averaged over the n_r recognized generations only
-
-  Integration   CRT = CRA * (1 - VR)                                    (Eq. 3)
-
-Encoders: CLIP ViT-B/32 (recognition), DINOv3 ViT-B/16 (visual reuse).
-Thresholds: tau_cra = 0.70, tau_patch = 0.60.
-
-A reference with no recognized generation has CRA = 0, VR undefined (empty in
-the CSV) and CRT = 0.
-
-Output: <out>_per_reference.csv with columns
-  model, slug, n_generated, n_recognized, n_reference_images, CRA, VR, CRT
-and, with --per-image, <out>_per_image.csv holding s_i and the patch scores of
-every single generation.
-
 Usage
 -----
-# still-image references: one canonical image per slug
-python compute_cra_vr.py \
-    --refdir Still_image_references/Google_Images \
+# still-image references: 
+python compute_cra_vr_crt.py \
+    --refdir Still_image_references/Reference_Images \
     --gendir Still_image_references/Generated_Images \
     --reference-list still_image_references.csv \
     --out still --n-gen 10
 
-# moving-image references: a reference set per slug, CLIP-filtered as in the paper
-python compute_cra_vr.py \
-    --refdir Moving_image_references/Google_Images \
+# moving-image references:
+python compute_cra_vr_crt.py \
+    --refdir Moving_image_references/Reference_Images \
     --gendir Moving_image_references/Generated_Images \
     --reference-list moving_image_references.csv \
     --out moving --n-gen 10 --coherence-filter 0.7
-
-Both expect --gendir to hold one subfolder per diffusion model, each with one
-subfolder per reference slug. --model runs a single one of them.
-
-Notes
------
-DINOv3 weights are gated on the Hugging Face Hub: accept the licence on the
-model page and `huggingface-cli login` once. Requires transformers >= 4.56.
+    
 """
 
 from __future__ import annotations
