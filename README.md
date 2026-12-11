@@ -1,4 +1,4 @@
-"The Persistence of Cultural Memory: Investigating Multimodal Iconicity in Diffusion Models", AAAI 2027
+# "The Persistence of Cultural Memory: Investigating Multimodal Iconicity in Diffusion Models"
 
 ![Evaluation Framework](./framework.png)
 
