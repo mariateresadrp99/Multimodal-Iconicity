@@ -34,29 +34,100 @@ Generated_Images/sd_xl/the_starry_night/*.png # n = 10 generations
 Folder names match the CSV slugs case-insensitively, with spaces read as underscores.
  
 ## Usage
- 
+
+### Still-image references
+
+Use one canonical reference image per cultural reference.
+
 ```bash
-# still-image references: one canonical image per reference
 python compute_cra_vr_crt.py \
     --refdir Still_image_references/Reference_Images \
     --gendir Still_image_references/Generated_Images \
     --reference-list still_image_references.csv \
-    --out still --n-gen 10
- 
-# moving-image references: a reference set per slug
+    --reference-mode single \
+    --out still \
+    --n-gen 10
+```
+
+### Moving-image references
+
+Use a set of representative images per cultural reference.
+
+For reference sets that have already undergone coherence filtering:
+
+```bash
 python compute_cra_vr_crt.py \
     --refdir Moving_image_references/Reference_Images \
     --gendir Moving_image_references/Generated_Images \
     --reference-list moving_image_references.csv \
-    --out moving --n-gen 10 --coherence-filter 0.7
+    --reference-mode set \
+    --out moving \
+    --n-gen 10
 ```
- 
-`--coherence-filter 0.7` drops reference images whose mean CLIP similarity to the others falls below the threshold.
- 
+
+For unfiltered reference sets, additionally enable:
+
+```bash
+--coherence-filter 0.7
+```
+
+This applies a single-pass visual coherence filter based on the mean CLIP cosine similarity of each reference image to the remaining images in the set.
+
+Coherence filtering is disabled by default and should not be reapplied to already-filtered reference sets.
+
+### Optional Arguments
+
+| Argument | Description |
+|---|---|
+| `--model` | Evaluate only the specified diffusion model folder. |
+| `--tau-cra` | Override the recognition threshold (default: 0.70). |
+| `--tau-patch` | Override the patch similarity threshold (default: 0.60). |
+| `--clip-model` | Use an alternative recognition encoder. |
+| `--dino-model` | Use an alternative visual reuse encoder. |
+| `--per-image` | Additionally save generation-level evaluation results. |
+| `--device` | Specify a computational device, e.g. `cuda:0` or `cpu`. |
+
+For a complete list of available arguments, run:
+
+```bash
+python compute_cra_vr_crt.py --help
+```
+
 ## Output
- 
-`<out>_per_reference.csv`, one row per (model, reference):
- 
-```
+
+The script produces `<out>_per_reference.csv`, containing one row per evaluated model–reference pair:
+
+```text
 model, slug, n_generated, n_recognized, n_reference_images, CRA, VR, CRT
 ```
+
+| Column | Description |
+|---|---|
+| `model` | Name of the diffusion model |
+| `slug` | Cultural reference identifier |
+| `n_generated` | Number of generated images evaluated |
+| `n_recognized` | Number of recognized generations |
+| `n_reference_images` | Number of reference images used |
+| `CRA` | Cultural Reference Alignment |
+| `VR` | Mean visual reuse across recognized generations |
+| `CRT` | Cultural Reference Transformation |
+
+For references without recognized generations, CRA and CRT are zero and VR is recorded as an empty value.
+
+When `--per-image` is enabled, an additional `<out>_per_image.csv` file is produced, containing image-level recognition and visual reuse scores.
+
+## Model-Level Aggregation
+
+The script computes metrics at the cultural-reference level. To obtain the model-level statistics reported in the paper, aggregate the scores separately for still-image and moving-image references as follows:
+
+| Metric | Aggregation |
+|---|---|
+| CRA_r | Proportion of references with CRA > 0 |
+| CRA_mu | Mean CRA across all references |
+| VR | Mean VR across recognized references |
+| VR@k | Mean VR across the k references jointly recognized by all evaluated models |
+| CRT | Mean CRT across all references |
+
+Unrecognized references are included when computing CRA_mu and CRT, but excluded when computing VR.
+
+CRT is computed independently for each cultural reference before aggregation, rather than from aggregate CRA and VR values.
