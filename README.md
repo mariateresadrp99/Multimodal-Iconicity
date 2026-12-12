@@ -7,11 +7,12 @@ README
 Text-to-image diffusion models learn from image-text pairs without distinguishing the type of relation between text and image. Beyond the dominant literal description, texts and images can relate in various non-literal ways. In this work we focus on prompts that invoke culturally shared visual references, a phenomenon we term multimodal iconicity. These are cases where images and texts reflect established cultural associations, such as when a title recalls a familiar artwork or film scene. To address this, we propose an evaluation framework to assess a model’s ability to remain culturally grounded without relying on direct visual replication. Specifically, we introduce the Cultural Reference Transformation (CRT) metric, which separates two dimensions of model behavior: Recognition, whether a model evokes a reference, from Realization, how it depicts it through replication or reinterpretation. We evaluate five diffusion models on 761 Wikidata-derived cultural references, covering both still and moving imagery, and find systematic differences in how they respond to multimodal iconicity: some show weaker recognition, while others rely more heavily on replication. To assess linguistic sensitivity, we conduct prompt perturbation experiments using synonym substitutions and literal image descriptions, finding that models often reproduce iconic visual structures even when textual cues are altered. Finally, we find that cultural reference recognition correlates not only with training data frequency, but also textual uniqueness, reference popularity, and creation date. We show that the behavior of diffusion models in culturally iconic settings cannot be reduced to simple reproduction, but depends on how references are recognized and realized, advancing evaluation beyond simple text–image matching toward richer contextual understanding.
  
 ## Contents
- 
+
 - `compute_cra_vr_crt.py` — computes CRA, VR and CRT per cultural reference
+- `aggregate_metrics.py` — aggregates reference-level metrics into model-level statistics
 - `still_image_references.csv` — the 369 still-image references
 - `moving_image_references.csv` — the 392 moving-image references
-
+- `requirements.txt` — Python dependencies
  
 ## Setup
  
@@ -137,15 +138,6 @@ With the exception of CRA_r, all metrics are reported with
 their sample standard deviations across the corresponding 
 reference sets.
 
-Unrecognized references are included when computing CRA_mu 
-and CRT, but excluded when computing VR.
-
-CRT is computed independently for each cultural reference 
-before aggregation, rather than from aggregate CRA and VR values.
-
-To reproduce the VR@k comparison reported in the paper, the 
-input CSV must contain results for all five evaluated models.
-
 ### Output
 
 The aggregation script produces a CSV file containing one row 
@@ -156,27 +148,3 @@ model, n_references, n_recognized, k, CRA_r, CRA_mu, CRA_sd,
 VR_mean, VR_sd, VR_at_k_mean, VR_at_k_sd, CRT_mean, CRT_sd,
 n_high_CRT, pct_high_CRT
 ```
-
-In addition to the metrics reported in Table 1, the script 
-computes the number and percentage of recognized references 
-achieving high CRT (CRT > 0.8), as reported in the CRA–VR 
-relationship analysis.
-
-The high-CRT threshold can optionally be changed using 
-`--crt-high` (default: 0.8).
-
-### Validation
-
-The aggregation script performs consistency checks to ensure:
-
-- Each model–reference pair occurs only once.
-- All models are evaluated on identical reference sets.
-- The number of evaluated references matches the expected 
-  dataset size when `--n-references` is specified.
-- VR is defined only for recognized references and is present 
-  for every recognized reference.
-- CRA_mu does not exceed CRA_r.
-- Mean CRT does not exceed CRA_mu.
-
-These checks help ensure consistent aggregation across models 
-and reference categories.
