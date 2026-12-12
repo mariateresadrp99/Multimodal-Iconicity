@@ -75,24 +75,6 @@ This applies a single-pass visual coherence filter based on the mean CLIP cosine
 
 Coherence filtering is disabled by default and should not be reapplied to already-filtered reference sets.
 
-### Optional Arguments
-
-| Argument | Description |
-|---|---|
-| `--model` | Evaluate only the specified diffusion model folder. |
-| `--tau-cra` | Override the recognition threshold (default: 0.70). |
-| `--tau-patch` | Override the patch similarity threshold (default: 0.60). |
-| `--clip-model` | Use an alternative recognition encoder. |
-| `--dino-model` | Use an alternative visual reuse encoder. |
-| `--per-image` | Additionally save generation-level evaluation results. |
-| `--device` | Specify a computational device, e.g. `cuda:0` or `cpu`. |
-
-For a complete list of available arguments, run:
-
-```bash
-python compute_cra_vr_crt.py --help
-```
-
 ## Output
 
 The script produces `<out>_per_reference.csv`, containing one row per evaluated model–reference pair:
