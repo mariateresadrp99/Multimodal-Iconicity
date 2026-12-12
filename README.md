@@ -100,7 +100,30 @@ When `--per-image` is enabled, an additional `<out>_per_image.csv` file is produ
 
 ## Model-Level Aggregation
 
-The script computes metrics at the cultural-reference level. To obtain the model-level statistics reported in the paper, aggregate the scores separately for still-image and moving-image references as follows:
+The `compute_cra_vr_crt.py` script computes metrics at the 
+cultural-reference level. To obtain the model-level statistics 
+reported in Table 1 of the paper, use `aggregate_metrics.py`.
+
+### Still-image references
+
+```bash
+python aggregate_metrics.py \
+    --input still_per_reference.csv \
+    --out still_model_summary.csv \
+    --n-references 369
+```
+
+### Moving-image references
+
+```bash
+python aggregate_metrics.py \
+    --input moving_per_reference.csv \
+    --out moving_model_summary.csv \
+    --n-references 392
+```
+
+The script aggregates the scores separately for each model 
+according to the following definitions:
 
 | Metric | Aggregation |
 |---|---|
@@ -110,6 +133,50 @@ The script computes metrics at the cultural-reference level. To obtain the model
 | VR@k | Mean VR across the k references jointly recognized by all evaluated models |
 | CRT | Mean CRT across all references |
 
-Unrecognized references are included when computing CRA_mu and CRT, but excluded when computing VR.
+With the exception of CRA_r, all metrics are reported with 
+their sample standard deviations across the corresponding 
+reference sets.
 
-CRT is computed independently for each cultural reference before aggregation, rather than from aggregate CRA and VR values.
+Unrecognized references are included when computing CRA_mu 
+and CRT, but excluded when computing VR.
+
+CRT is computed independently for each cultural reference 
+before aggregation, rather than from aggregate CRA and VR values.
+
+To reproduce the VR@k comparison reported in the paper, the 
+input CSV must contain results for all five evaluated models.
+
+### Output
+
+The aggregation script produces a CSV file containing one row 
+per model:
+
+```text
+model, n_references, n_recognized, k, CRA_r, CRA_mu, CRA_sd,
+VR_mean, VR_sd, VR_at_k_mean, VR_at_k_sd, CRT_mean, CRT_sd,
+n_high_CRT, pct_high_CRT
+```
+
+In addition to the metrics reported in Table 1, the script 
+computes the number and percentage of recognized references 
+achieving high CRT (CRT > 0.8), as reported in the CRA–VR 
+relationship analysis.
+
+The high-CRT threshold can optionally be changed using 
+`--crt-high` (default: 0.8).
+
+### Validation
+
+The aggregation script performs consistency checks to ensure:
+
+- Each model–reference pair occurs only once.
+- All models are evaluated on identical reference sets.
+- The number of evaluated references matches the expected 
+  dataset size when `--n-references` is specified.
+- VR is defined only for recognized references and is present 
+  for every recognized reference.
+- CRA_mu does not exceed CRA_r.
+- Mean CRT does not exceed CRA_mu.
+
+These checks help ensure consistent aggregation across models 
+and reference categories.
